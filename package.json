@@ -1,0 +1,20 @@
+{
+  "name": "updraft-c9-booth",
+  "private": true,
+  "version": "0.1.0",
+  "type": "module",
+  "description": "Updraft: a one-button sky race built for a Cloud9 event booth",
+  "license": "MIT",
+  "scripts": {
+    "dev": "vite",
+    "build": "tsc --noEmit && vite build",
+    "preview": "vite preview",
+    "test": "vitest run"
+  },
+  "devDependencies": {
+    "typescript": "^7.0.2",
+    "vite": "^8.4.2",
+    "vite-plugin-singlefile": "^2.3.4",
+    "vitest": "^5.1.2"
+  }
+}
