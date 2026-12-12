@@ -31,3 +31,24 @@
 - From here on, feature work happens in Air agent sessions inside WebStorm.
   Task briefs live in `docs/AIR-TASKS.md`. Each session leaves its changes
   uncommitted so they can be reviewed in WebStorm's diff view before a commit.
+
+## 2026-12-12: Air session 1, gamepad and arcade-button support (Task 1)
+
+- The agent was Claude Code, running in a JetBrains Air session inside
+  WebStorm and working from the Task 1 brief in `docs/AIR-TASKS.md`.
+- What it made:
+  - `src/gamepad.ts`: a DOM-free `PadTracker` that turns "any button on any
+    pad is down" into press and release edges. Analog triggers count from 0.5.
+  - The wiring in `src/main.ts`: the pad is polled once per frame and in the
+    `advance()` debug loop, and its edges go through the same `press()` and
+    `release()` path as the Space key.
+  - The keyboard hint on the initials screen is hidden while a pad is in use.
+- It added 8 unit tests in `tests/gamepad.test.ts` and ran `npx tsc` and
+  `npm test` itself. Its local permission list shows it was allowed to run
+  exactly those commands.
+- Review from the terminal session afterwards:
+  - `tsc` is clean and all 14 tests pass.
+  - In the browser, a simulated pad drove a whole 60-second run through an
+    analog trigger: 15,021 points, 57 rings, 3 Cloud Nines.
+  - Initials entered with the pad alone worked: tap = next letter, hold =
+    lock. The score was saved to today's board.

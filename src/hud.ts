@@ -164,7 +164,14 @@ export interface InitialsState {
   holdProgress: number; // 0..1 while the button is held
 }
 
-export function drawResults(view: View, score: Score, place: number, initials: InitialsState | null, time: number): void {
+export function drawResults(
+  view: View,
+  score: Score,
+  place: number,
+  initials: InitialsState | null,
+  time: number,
+  keyboardHint = true,
+): void {
   const ctx = view.ctx;
   uiTransform(view);
   ctx.fillStyle = "rgba(8,24,60,0.35)";
@@ -205,7 +212,8 @@ export function drawResults(view: View, score: Score, place: number, initials: I
       const blink = active && Math.floor(time * 3) % 2 === 0;
       text(ctx, initials.letters[i], x, 625, 96, blink ? RING_GOLD : "#ffffff");
     }
-    text(ctx, "tap = next letter   ·   hold = lock it in   ·   or type on the keyboard", UI_W / 2, 730, 26, "rgba(255,255,255,0.9)", "center", 600);
+    const hint = "tap = next letter   ·   hold = lock it in" + (keyboardHint ? "   ·   or type on the keyboard" : "");
+    text(ctx, hint, UI_W / 2, 730, 26, "rgba(255,255,255,0.9)", "center", 600);
   } else {
     const msg = place >= 0 ? `You placed #${place + 1} today!` : "So close! Try again to make today's top 10.";
     text(ctx, msg, UI_W / 2, 540, 42, "#ffffff", "center", 700);

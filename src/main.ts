@@ -5,6 +5,7 @@ import "./style.css";
 import { Sound } from "./audio";
 import { addEntry, clearBoard, decodeToggles, encodeToggles, loadBoard, qualifies, type Entry } from "./board";
 import { Effects } from "./effects";
+import { PadTracker, type PadList } from "./gamepad";
 import { drawAttract, drawBoard, drawCountdown, drawFinish, drawHud, drawResults, type InitialsState } from "./hud";
 import { cameraFor, drawWorld, makeView, type Scene } from "./render";
 import { seedFromText } from "./rng";
@@ -89,8 +90,29 @@ canvas.addEventListener("contextmenu", (e) => e.preventDefault());
 window.addEventListener("blur", release);
 
 const BUTTON_KEYS = new Set(["Space", "ArrowUp", "KeyW", "Enter", "NumpadEnter"]);
+let keyboardUsed = false;
+
+// Arcade buttons on a USB encoder show up as a gamepad: any pad button is THE
+// button. Polled once per frame; edges go through press()/release() like Space.
+const pad = new PadTracker();
+
+function readPads(): PadList {
+  if (!("getGamepads" in navigator)) return []; // insecure context
+  try {
+    return navigator.getGamepads();
+  } catch {
+    return []; // blocked by a permissions policy
+  }
+}
+
+function pollPad(): void {
+  const edge = pad.poll(readPads());
+  if (edge === "press") press();
+  else if (edge === "release") release();
+}
 
 window.addEventListener("keydown", (e) => {
+  keyboardUsed = true;
   if (e.ctrlKey && e.shiftKey && e.code === "Backspace") {
     // Booth staff: clear today's board (asks first).
     if (confirm(`Clear the top 10 for course ${courseKey}?`)) {
@@ -381,7 +403,7 @@ function render(): void {
       drawFinish(view, run.score.total);
       break;
     case "results":
-      drawResults(view, run.score, place, initials, time);
+      drawResults(view, run.score, place, initials, time, keyboardUsed || !pad.connected);
       break;
     case "board":
       drawBoard(view, board, place, time);
@@ -394,6 +416,7 @@ let last = performance.now();
 function frame(now: number): void {
   const dt = Math.min(0.1, (now - last) / 1000);
   last = now;
+  pollPad();
   update(dt);
   render();
   requestAnimationFrame(frame);
@@ -413,6 +436,7 @@ function frame(now: number): void {
   },
   advance(seconds: number, hold?: (t: number) => boolean) {
     for (let t = 0; t < seconds; t += 1 / 60) {
+      pollPad();
       if (hold) {
         if (hold(time) && !held) press();
         else if (!hold(time) && held) release();
