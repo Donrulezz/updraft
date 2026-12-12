@@ -74,3 +74,11 @@
     (attract → countdown → play → finish → results → board → attract) and
     scored 15,260.
   - The mute key still saves its setting, and the console showed no errors.
+
+## 2026-12-12: public repo and browser demo
+
+- Public repo: https://github.com/Donrulezz/updraft (MIT).
+- `.github/workflows/pages.yml` runs `npm ci`, `npm test` and `npm run build`
+  on every push to main, then publishes the single-file build to GitHub Pages
+  at https://donrulezz.github.io/updraft/. I wrote this deploy setup from the
+  terminal session, since it is infrastructure rather than game code.

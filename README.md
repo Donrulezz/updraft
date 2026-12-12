@@ -1,5 +1,7 @@
 # Updraft: a one-button sky race
 
+**Play it in your browser: https://donrulezz.github.io/updraft/**
+
 A 60-second booth game for Cloud9 events. Walk up, press and hold, and you
 are flying. A short queue moves fast, and everyone in it races the same
 course.
@@ -14,7 +16,7 @@ course.
 
 | Booth need | How Updraft handles it |
 | --- | --- |
-| Anyone can play in 5 seconds | One button. A mouse click, a tap, the Space bar or any arcade button mapped to Space all work. |
+| Anyone can play in 5 seconds | One button. A mouse click, a tap, the Space bar, any gamepad button, or an arcade button on a USB encoder all work. |
 | Short sessions | Every run lasts exactly 60 seconds. `?t=45` changes that. |
 | A reason to queue again | **Daily course**: the date picks the course, so the whole crowd races the same sky. Today's #1 flies along as a **ghost**. |
 | Fair leaderboard | The simulation is deterministic, so every score is re-checked by replaying its recorded button presses before it goes on the board. |
