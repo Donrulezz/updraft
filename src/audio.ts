@@ -2,6 +2,16 @@
 // to license and the game still runs offline from a single HTML file.
 
 const PENTATONIC = [0, 2, 4, 7, 9];
+const MUTED_KEY = "updraft.muted";
+
+// localStorage throws when storage is blocked; the mute setting is a nicety.
+function loadMuted(): boolean {
+  try {
+    return localStorage.getItem(MUTED_KEY) === "1";
+  } catch {
+    return false;
+  }
+}
 
 export class Sound {
   private ctx?: AudioContext;
@@ -9,7 +19,7 @@ export class Sound {
   private noiseBuffer?: AudioBuffer;
   private windGain?: GainNode;
   private windFilter?: BiquadFilterNode;
-  muted = localStorage.getItem("updraft.muted") === "1";
+  muted = loadMuted();
 
   /** Must be called from a user gesture (browsers block audio until then). */
   unlock(): void {
@@ -31,7 +41,11 @@ export class Sound {
 
   toggleMute(): boolean {
     this.muted = !this.muted;
-    localStorage.setItem("updraft.muted", this.muted ? "1" : "0");
+    try {
+      localStorage.setItem(MUTED_KEY, this.muted ? "1" : "0");
+    } catch {
+      // Storage blocked: mute still applies for this session.
+    }
     if (this.master && this.ctx) this.master.gain.setTargetAtTime(this.muted ? 0 : 0.8, this.ctx.currentTime, 0.02);
     return this.muted;
   }

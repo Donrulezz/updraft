@@ -11,7 +11,7 @@ const UI_W = 1600;
 const UI_H = 900;
 const FONT = "'Segoe UI', system-ui, -apple-system, sans-serif";
 
-export function uiTransform(view: View): void {
+function uiTransform(view: View): void {
   const k = Math.min(view.w / UI_W, view.h / UI_H);
   view.ctx.setTransform(k, 0, 0, k, (view.w - UI_W * k) / 2, (view.h - UI_H * k) / 2);
 }
@@ -47,9 +47,9 @@ function panel(ctx: CanvasRenderingContext2D, x: number, y: number, w: number, h
   ctx.stroke();
 }
 
-export const fmt = (n: number) => n.toLocaleString("en-US");
+const fmt = (n: number) => n.toLocaleString("en-US");
 
-export function rankTitle(score: number): string {
+function rankTitle(score: number): string {
   if (score >= 20000) return "Cloud Nine Ace";
   if (score >= 14000) return "Jetstream Pilot";
   if (score >= 9000) return "Gale Rider";

@@ -392,7 +392,7 @@ function drawTrail(ctx: CanvasRenderingContext2D, fx: Effects, nine: boolean): v
   }
 }
 
-export function drawGlider(ctx: CanvasRenderingContext2D, run: Run, time: number, alpha: number, nine: boolean): void {
+function drawGlider(ctx: CanvasRenderingContext2D, run: Run, time: number, alpha: number, nine: boolean): void {
   const angle = Math.atan2(run.vy, run.vx * (nine ? 1.35 : 1));
   const stunned = run.stunLeft > 0 && Math.floor(time * 20) % 2 === 0;
   ctx.save();

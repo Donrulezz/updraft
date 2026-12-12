@@ -261,8 +261,7 @@ function finishRun(): void {
   board = loadBoard(courseKey);
   if (qualifies(board, entry.score)) {
     pendingEntry = entry;
-    const better = board.filter((e) => e.score >= entry.score).length;
-    place = better;
+    place = board.filter((e) => e.score >= entry.score).length;
     initials = { letters: ["A", "A", "A"], slot: 0, holdProgress: 0 };
   } else {
     pendingEntry = null;
@@ -438,8 +437,9 @@ function frame(now: number): void {
     for (let t = 0; t < seconds; t += 1 / 60) {
       pollPad();
       if (hold) {
-        if (hold(time) && !held) press();
-        else if (!hold(time) && held) release();
+        const down = hold(time);
+        if (down && !held) press();
+        else if (!down && held) release();
       }
       update(1 / 60);
     }

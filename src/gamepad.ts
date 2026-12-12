@@ -24,7 +24,7 @@ export type PadEdge = "press" | "release" | null;
  * value rather than to `pressed`, since browsers set `pressed` on triggers at
  * a lower, browser-specific threshold.
  */
-export const TRIGGER_THRESHOLD = 0.5;
+const TRIGGER_THRESHOLD = 0.5;
 
 function anyButtonDown(pad: PadLike): boolean {
   return pad.buttons.some((b) => b.value >= TRIGGER_THRESHOLD);

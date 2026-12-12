@@ -12,7 +12,7 @@ export interface Entry {
   toggles: string;
 }
 
-export const BOARD_SIZE = 10;
+const BOARD_SIZE = 10;
 const key = (course: string) => `updraft.v1.board.${course}`;
 
 export function loadBoard(course: string): Entry[] {
@@ -44,7 +44,11 @@ export function addEntry(course: string, entry: Entry): number {
 }
 
 export function clearBoard(course: string): void {
-  localStorage.removeItem(key(course));
+  try {
+    localStorage.removeItem(key(course));
+  } catch {
+    // Storage blocked: nothing was saved, so there is nothing to clear.
+  }
 }
 
 /** Delta-encodes toggle ticks in base 36: [12, 40, 41] -> "c,s,1". */
