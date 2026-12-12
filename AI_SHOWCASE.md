@@ -15,8 +15,9 @@ difference. The raw day-by-day notes are in [docs/BUILD-LOG.md](docs/BUILD-LOG.m
 
 Being honest about the timeline: the first playable version (simulation,
 rendering, audio, leaderboard and tests) was written with Claude Code before
-WebStorm was installed. Everything after that went through Air sessions inside
-WebStorm, and each one is a separate commit.
+WebStorm was installed. Every change to the game's code after that went through Air
+sessions inside WebStorm, and each one is a separate commit. The deploy
+workflow and these docs were written outside the IDE.
 
 ## The loop
 
