@@ -21,3 +21,13 @@
   times. Holding the button forever or never pressing it scores about 600, so
   skill matters.
 - The single-file build is about 30 KB with no external files.
+
+## 2026-12-12: moved into WebStorm + JetBrains Air
+
+- WebStorm 2026.3.1 installed (30-day trial until the hackathon's JetBrains
+  code arrives). The Updraft folder was opened as a WebStorm project, which
+  created `.idea/`. The bundled Air plugin and the IDE's MCP server plugin are
+  enabled.
+- From here on, feature work happens in Air agent sessions inside WebStorm.
+  Task briefs live in `docs/AIR-TASKS.md`. Each session leaves its changes
+  uncommitted so they can be reviewed in WebStorm's diff view before a commit.
