@@ -56,3 +56,53 @@ Run WebStorm's inspections over `src/` and fix real problems only: unused
 code, possible null access, type issues and similar. Do not change gameplay,
 tuning numbers or visuals. Report what was found and what was changed. Run
 `npx tsc --noEmit` and `npm test`. Do not commit.
+
+## Task 3: second-screen live leaderboard (offline)
+
+The hackathon brief suggests a "local live leaderboard that can be displayed on
+a separate monitor at the event booth", ideally working without Wi-Fi. Add one.
+
+What to build:
+
+1. A board-only view, opened with `?view=board` in a second browser window on
+   the same computer (for example dragged onto a second monitor and made
+   fullscreen with F). It shows:
+   - today's top 10 as large text readable from a distance;
+   - the current run live: the score and combo while someone is playing, then
+     the final score;
+   - a short highlight when a new entry lands on the board.
+2. No network. Use the browser's `storage` event for board changes, and a
+   `BroadcastChannel("updraft")` for live run updates from the game window.
+   It must work both from the GitHub Pages demo and from the single-file build
+   opened from disk.
+3. Keep the drawing in the same original visual style (`src/render.ts`,
+   `src/hud.ts`). Put the new view in its own module, for example
+   `src/boardview.ts`, and keep `src/sim.ts` untouched.
+4. Document the booth setup (two windows, which URL goes where) in a short
+   section of `README.md`.
+
+Tests: unit-test the message format and the board diff that decides what to
+highlight. Keep that logic in a pure function.
+
+Before finishing: run WebStorm's inspections on the changed files, run
+`npx tsc --noEmit` and `npm test`, and report the results. Do not commit.
+
+## Task 4: booth endurance test
+
+Judges want proof that the game "resets cleanly between players and remains
+responsive during sustained use". Add an automated endurance test.
+
+1. In `tests/endurance.test.ts`, run at least 300 consecutive autopilot runs
+   across different seeds through the simulation. Feed each run's events into
+   `Effects` the way `src/main.ts` does.
+2. Assert that nothing grows without bound:
+   - particle, popup, fade and trail counts stay under a fixed cap during a run;
+   - `Effects.reset()` empties them between runs;
+   - board entries never exceed 10;
+   - encoded replays round-trip exactly.
+3. If the test finds a real leak or unbounded growth, fix it in the source with
+   the smallest change.
+4. Keep the test under about 10 seconds so it can run on every push.
+
+Before finishing: run `npx tsc --noEmit` and `npm test` and report the results
+and the test's run time. Do not commit.
