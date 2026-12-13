@@ -44,8 +44,7 @@
     `release()` path as the Space key.
   - The keyboard hint on the initials screen is hidden while a pad is in use.
 - It added 8 unit tests in `tests/gamepad.test.ts` and ran `npx tsc` and
-  `npm test` itself. Its local permission list shows it was allowed to run
-  exactly those commands.
+  `npm test` itself.
 - Review from the terminal session afterwards:
   - `tsc` is clean and all 14 tests pass.
   - In the browser, a simulated pad drove a whole 60-second run through an
@@ -66,8 +65,11 @@
   - It simplified two small spots in `src/main.ts`, one of which had
     evaluated `hold(time)` twice per tick.
   - Gameplay, tuning and visuals are unchanged.
-- I did not see the session's own report here. The changes are the kind that
-  WebStorm's unused-export and code-style inspections flag.
+- Correction (2026-12-13): WebStorm's inspections did **not** run in this
+  session. Its report says no inspection tool was reachable, so it read
+  `src/` by hand. An earlier version of this entry hinted otherwise.
+- It also reported a bug it was told not to touch: the timer reads 0:00 for
+  the first second of every run. That fix went into the Task 4 brief.
 - Review afterwards:
   - `tsc` is clean, all 14 tests pass, and the single-file build is 30.6 KB.
   - In the browser, an autopilot round went through the full booth loop
@@ -82,3 +84,29 @@
   on every push to main, then publishes the single-file build to GitHub Pages
   at https://donrulezz.github.io/updraft/. I wrote this deploy setup from the
   terminal session, since it is infrastructure rather than game code.
+
+## 2026-12-13: Air session 3, second-screen live leaderboard (Task 3)
+
+- A new Air session in WebStorm ran the Task 3 brief.
+- What it made:
+  - `src/boardview.ts`: the `?view=board` window with today's top 10, the run
+    in progress and a highlight for new entries.
+  - `src/live.ts`: the versioned message format, checked on arrival, and the
+    board diff that picks the row to highlight.
+  - `src/main.ts` sends the current run 10 times a second while flying and
+    once a second otherwise. The attract demo is sent as idle, so the
+    autopilot never shows up as a player.
+  - A README section on setting up the two windows.
+- It added 11 unit tests in `tests/live.test.ts`. It also tested both windows
+  itself with the Chrome DevTools skill that comes with Air.
+- WebStorm's inspections did not run: no inspection tool is reachable from an
+  Air session.
+- Review from outside the IDE afterwards:
+  - `tsc` is clean, all 25 tests pass, and the single-file build is 35 KB.
+  - A script ran the game and the board side by side in headless Chrome, once
+    from disk (`file://`) and once over HTTP. The board followed the live run,
+    matched the final score, showed the new entry with its banner, recovered
+    from a reload in mid-run, and kept the top 10 after the game closed. There
+    were no page errors; the only console entry was the test server's missing
+    favicon.
+  - Not tested: Firefox, and two physical monitors.

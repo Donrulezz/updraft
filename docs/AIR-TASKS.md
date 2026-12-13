@@ -14,6 +14,9 @@ Project facts the agent should know:
   simulation except through the single `held` button state in `src/main.ts`.
 - Checks that must pass after every task: `npx tsc --noEmit` and `npm test`.
 - All art, names and sounds must stay original (no Riot Games content).
+- Sessions 1 to 3 found that no WebStorm inspection tool is reachable from an
+  Air session. Where a brief below asks for inspections, do not spend time
+  probing for one. Say in the report that they did not run.
 
 ---
 
@@ -103,6 +106,11 @@ responsive during sustained use". Add an automated endurance test.
 3. If the test finds a real leak or unbounded growth, fix it in the source with
    the smallest change.
 4. Keep the test under about 10 seconds so it can run on every push.
+5. Fix the timer. `clockText()` in `src/hud.ts` shows 0:00 for the whole first
+   second of a 60-second run (59.5 seconds left gives `0:00`). Round the total
+   up to whole seconds first, then split it into minutes and seconds. Add a
+   unit test for 60, 59.5, 59, 10.2, 1, 0.5 and 0 seconds left. This changes
+   both the game's timer and the board window's timer.
 
 Before finishing: run `npx tsc --noEmit` and `npm test` and report the results
 and the test's run time. Do not commit.
