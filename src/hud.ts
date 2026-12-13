@@ -58,10 +58,11 @@ export function rankTitle(score: number): string {
   return "Paper Plane";
 }
 
-/** Time left as m:ss, rounded up so the clock reads 0:01 until the very end. */
+/** Time left as m:ss, rounded up to whole seconds first, so 59.5 s reads 1:00
+ * and the clock shows 0:01 until the very end. */
 export function clockText(left: number): string {
-  const sec = Math.ceil(left % 60) === 60 ? 0 : Math.ceil(left % 60);
-  return `${Math.floor(left / 60)}:${String(sec).padStart(2, "0")}`;
+  const total = Math.max(0, Math.ceil(left));
+  return `${Math.floor(total / 60)}:${String(total % 60).padStart(2, "0")}`;
 }
 
 // ---------------------------------------------------------------- in-run HUD

@@ -110,3 +110,24 @@
     were no page errors; the only console entry was the test server's missing
     favicon.
   - Not tested: Firefox, and two physical monitors.
+
+## 2026-12-13: Air session 4, endurance test and timer fix (Task 4)
+
+- A new Air session in WebStorm ran the Task 4 brief.
+- What it made:
+  - `tests/endurance.test.ts`: 300 consecutive 60-second autopilot runs, each
+    on its own seed, sharing one `Effects` object and one board. Peaks over
+    all runs were 107 particles, 8 popups, 3 fades and 42 trail points. It
+    takes about 3 seconds.
+  - The timer fix in `src/hud.ts`: the time left is rounded up to whole
+    seconds first, so the clock no longer reads 0:00 in the first second.
+- It found no leak or unbounded growth.
+- Review from outside the IDE afterwards:
+  - `tsc` is clean and the single-file build is 35 KB.
+  - A full 60-second run with the game and the board in two separate browser
+    windows showed 1:00, 0:59 … 0:01 on both clocks.
+  - Four deliberate bugs in `src/effects.ts`, undone afterwards: the endurance
+    test caught three (particles, popups and trail never trimmed). It missed
+    a `reset()` that forgets the fades, because they expire by themselves
+    before the next run. One small test for `reset()` was added for that,
+    which makes 28 tests.

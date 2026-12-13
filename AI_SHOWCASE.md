@@ -45,6 +45,7 @@ The agent never commits its own work, so every change passes a second look.
 | 1 | Gamepad and arcade-button support | A DOM-free `PadTracker` (`src/gamepad.ts`) that turns "any button on any pad" into press and release edges. Analog triggers count from 0.5, and a pad that disconnects while held releases. Pad edges go through the same code path as the Space key. | 8 new unit tests. A simulated pad drove a full 60-second run in the browser (15,021 points, 57 rings) and entered initials using tap and hold alone. |
 | 2 | Code-quality pass over `src/` (planned as a WebStorm inspection pass, done by reading the code) | Six unused exports made private. The last unguarded `localStorage` calls were wrapped so a browser that blocks storage cannot crash the game. Two small spots simplified. No change to gameplay or visuals. | `tsc` clean and 14 tests pass. A full booth loop (attract → countdown → play → finish → results → board → attract) ran in the browser with no console errors. |
 | 3 | Second-screen live leaderboard that works offline | `?view=board` opens a board window for a second monitor: today's top 10 in large type, the run in progress live (score, combo, Cloud Nine, time left), and a highlight when a new score lands. Live runs travel over a `BroadcastChannel` and board changes over the `storage` event, so there is no server. | 11 new unit tests (25 in total). The agent tested both windows itself. A separate check then ran them side by side in headless Chrome, from disk and over HTTP: the board showed the live run, matched the final score, highlighted the new entry, recovered from a reload in mid-run and kept the top 10 after the game window closed. |
+| 4 | Booth endurance test and timer fix | `tests/endurance.test.ts` plays 300 full 60-second runs back to back through the same effects and leaderboard code the booth uses, in about 3 seconds. It found no leak, so the only source change is the timer, which now counts 1:00, 0:59 … 0:01. | 28 tests in total. The review broke the code on purpose in four ways, such as never removing particles. The new test caught three. The fourth, a `reset()` that leaves effects behind, slipped through, so the review added a small test for it outside the IDE. A full 60-second run in two real browser windows showed the right time on both clocks. |
 
 ## Where AI made the difference
 
@@ -81,8 +82,8 @@ unit tested. A simulated pad then played the game end to end.
 visuals, so it left a timer bug alone and reported it instead: the clock reads
 0:00 for the first second of every run. The same reports said that the
 inspections had not run. An earlier version of this page suggested that they
-had, and it was corrected after the reports were read again. The timer fix is
-part of the Task 4 brief.
+had, and it was corrected after the reports were read again. Session 4
+fixed the timer.
 
 **Testing in a hidden tab.** Browsers pause `requestAnimationFrame` in a hidden
 tab, so automated browser checks stalled at the countdown. The fix was a debug
@@ -94,12 +95,12 @@ checks.
 
 - One self-contained `index.html` of about 35 KB, with no image or sound
   files. Everything is drawn and synthesized in code, and it runs offline.
-- 25 unit tests (simulation, leaderboard, gamepad, live board messages).
+- 28 tests (simulation, leaderboard, gamepad, live board messages, booth
+  endurance and the timer).
 - GitHub Pages redeploys the demo on every push to `main` after the tests and
   the build pass. Demo: https://donrulezz.github.io/updraft/
 
 ## What is next
 
-Task 4 in [docs/AIR-TASKS.md](docs/AIR-TASKS.md) is an endurance test that plays
-hundreds of runs in a row, plus the timer fix. This page will be updated when
-it lands.
+All four briefs in [docs/AIR-TASKS.md](docs/AIR-TASKS.md) are done. Still
+untested: Firefox, a real arcade cabinet and two physical monitors.
