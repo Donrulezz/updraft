@@ -1,6 +1,6 @@
 // Screen-space UI: the in-run HUD and the booth screens (title, countdown,
 // results, initials, leaderboard). Laid out in a 1600x900 box that is scaled
-// and centered on any screen.
+// and centered on any screen. The board window (boardview.ts) shares the helpers.
 
 import type { Entry } from "./board";
 import { NINE_PINK, RING_GOLD } from "./effects";
@@ -11,12 +11,12 @@ const UI_W = 1600;
 const UI_H = 900;
 const FONT = "'Segoe UI', system-ui, -apple-system, sans-serif";
 
-function uiTransform(view: View): void {
+export function uiTransform(view: View): void {
   const k = Math.min(view.w / UI_W, view.h / UI_H);
   view.ctx.setTransform(k, 0, 0, k, (view.w - UI_W * k) / 2, (view.h - UI_H * k) / 2);
 }
 
-function text(
+export function text(
   ctx: CanvasRenderingContext2D,
   value: string,
   x: number,
@@ -37,7 +37,7 @@ function text(
   ctx.fillText(value, x, y);
 }
 
-function panel(ctx: CanvasRenderingContext2D, x: number, y: number, w: number, h: number, alpha = 0.55): void {
+export function panel(ctx: CanvasRenderingContext2D, x: number, y: number, w: number, h: number, alpha = 0.55): void {
   ctx.fillStyle = `rgba(8,24,60,${alpha})`;
   ctx.strokeStyle = "rgba(255,255,255,0.25)";
   ctx.lineWidth = 2;
@@ -47,15 +47,21 @@ function panel(ctx: CanvasRenderingContext2D, x: number, y: number, w: number, h
   ctx.stroke();
 }
 
-const fmt = (n: number) => n.toLocaleString("en-US");
+export const fmt = (n: number) => n.toLocaleString("en-US");
 
-function rankTitle(score: number): string {
+export function rankTitle(score: number): string {
   if (score >= 20000) return "Cloud Nine Ace";
   if (score >= 14000) return "Jetstream Pilot";
   if (score >= 9000) return "Gale Rider";
   if (score >= 5000) return "Gust Chaser";
   if (score >= 2000) return "Breeze Flyer";
   return "Paper Plane";
+}
+
+/** Time left as m:ss, rounded up so the clock reads 0:01 until the very end. */
+export function clockText(left: number): string {
+  const sec = Math.ceil(left % 60) === 60 ? 0 : Math.ceil(left % 60);
+  return `${Math.floor(left / 60)}:${String(sec).padStart(2, "0")}`;
 }
 
 // ---------------------------------------------------------------- in-run HUD
@@ -68,7 +74,7 @@ export function drawHud(view: View, run: Run, time: number, banner: string, bann
 
   const left = run.secondsLeft;
   const urgent = left <= 10;
-  const timeText = `${Math.floor(left / 60)}:${String(Math.ceil(left % 60) === 60 ? 0 : Math.ceil(left % 60)).padStart(2, "0")}`;
+  const timeText = clockText(left);
   const pulse = urgent ? 1 + 0.08 * Math.sin(time * 12) : 1;
   text(ctx, timeText, UI_W / 2, 84, 70 * pulse, urgent ? "#ff8a8a" : "#ffffff");
 

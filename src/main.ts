@@ -1,12 +1,15 @@
 // Booth flow: attract demo -> countdown -> 60 s run -> results (+ initials)
 // -> today's top 10 -> back to the attract demo. One button drives all of it.
+// With ?view=board the page is the second-screen leaderboard instead.
 
 import "./style.css";
 import { Sound } from "./audio";
-import { addEntry, clearBoard, decodeToggles, encodeToggles, loadBoard, qualifies, type Entry } from "./board";
+import { addEntry, clearBoard, courseLabel, decodeToggles, encodeToggles, loadBoard, qualifies, todayKey, type Entry } from "./board";
+import { startBoardView } from "./boardview";
 import { Effects } from "./effects";
 import { PadTracker, type PadList } from "./gamepad";
 import { drawAttract, drawBoard, drawCountdown, drawFinish, drawHud, drawResults, type InitialsState } from "./hud";
+import { openChannel, parseMessage, runMessage, type LivePhase } from "./live";
 import { cameraFor, drawWorld, makeView, type Scene } from "./render";
 import { seedFromText } from "./rng";
 import { autopilotHold, DT, Replayer, Run, simulate, TICK_RATE, type GameEvent } from "./sim";
@@ -22,18 +25,6 @@ const LETTERS = "ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789";
 function clampInt(raw: string | null, lo: number, hi: number, fallback: number): number {
   const n = raw ? parseInt(raw, 10) : NaN;
   return Number.isFinite(n) ? Math.min(hi, Math.max(lo, n)) : fallback;
-}
-
-function todayKey(): string {
-  const d = new Date();
-  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
-}
-
-function courseLabel(key: string): string {
-  const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(key);
-  if (!m) return key;
-  const d = new Date(Number(m[1]), Number(m[2]) - 1, Number(m[3]));
-  return d.toLocaleDateString("en-US", { month: "short", day: "numeric" });
 }
 
 const canvas = document.getElementById("game") as HTMLCanvasElement;
@@ -78,17 +69,6 @@ function release(): void {
   onRelease(time - pressStart);
 }
 
-canvas.addEventListener("pointerdown", (e) => {
-  lastPointerType = e.pointerType;
-  canvas.setPointerCapture(e.pointerId);
-  press();
-  e.preventDefault();
-});
-canvas.addEventListener("pointerup", release);
-canvas.addEventListener("pointercancel", release);
-canvas.addEventListener("contextmenu", (e) => e.preventDefault());
-window.addEventListener("blur", release);
-
 const BUTTON_KEYS = new Set(["Space", "ArrowUp", "KeyW", "Enter", "NumpadEnter"]);
 let keyboardUsed = false;
 
@@ -111,41 +91,54 @@ function pollPad(): void {
   else if (edge === "release") release();
 }
 
-window.addEventListener("keydown", (e) => {
-  keyboardUsed = true;
-  if (e.ctrlKey && e.shiftKey && e.code === "Backspace") {
-    // Booth staff: clear today's board (asks first).
-    if (confirm(`Clear the top 10 for course ${courseKey}?`)) {
-      clearBoard(courseKey);
-      board = [];
-      setupGhost();
-    }
-    return;
-  }
-  if (mode === "results" && initials) {
-    if (handleInitialsKey(e)) {
-      e.preventDefault();
+function bindInput(): void {
+  canvas.addEventListener("pointerdown", (e) => {
+    lastPointerType = e.pointerType;
+    canvas.setPointerCapture(e.pointerId);
+    press();
+    e.preventDefault();
+  });
+  canvas.addEventListener("pointerup", release);
+  canvas.addEventListener("pointercancel", release);
+  canvas.addEventListener("contextmenu", (e) => e.preventDefault());
+  window.addEventListener("blur", release);
+
+  window.addEventListener("keydown", (e) => {
+    keyboardUsed = true;
+    if (e.ctrlKey && e.shiftKey && e.code === "Backspace") {
+      // Booth staff: clear today's board (asks first).
+      if (confirm(`Clear the top 10 for course ${courseKey}?`)) {
+        clearBoard(courseKey);
+        board = [];
+        setupGhost();
+      }
       return;
     }
-  }
-  if (e.code === "KeyM" && !e.repeat) {
-    sound.unlock();
-    sound.toggleMute();
-    return;
-  }
-  if (e.code === "KeyF" && !e.repeat) {
-    if (document.fullscreenElement) void document.exitFullscreen();
-    else void document.documentElement.requestFullscreen?.();
-    return;
-  }
-  if (BUTTON_KEYS.has(e.code)) {
-    e.preventDefault();
-    if (!e.repeat) press();
-  }
-});
-window.addEventListener("keyup", (e) => {
-  if (BUTTON_KEYS.has(e.code)) release();
-});
+    if (mode === "results" && initials) {
+      if (handleInitialsKey(e)) {
+        e.preventDefault();
+        return;
+      }
+    }
+    if (e.code === "KeyM" && !e.repeat) {
+      sound.unlock();
+      sound.toggleMute();
+      return;
+    }
+    if (e.code === "KeyF" && !e.repeat) {
+      if (document.fullscreenElement) void document.exitFullscreen();
+      else void document.documentElement.requestFullscreen?.();
+      return;
+    }
+    if (BUTTON_KEYS.has(e.code)) {
+      e.preventDefault();
+      if (!e.repeat) press();
+    }
+  });
+  window.addEventListener("keyup", (e) => {
+    if (BUTTON_KEYS.has(e.code)) release();
+  });
+}
 
 function handleInitialsKey(e: KeyboardEvent): boolean {
   if (!initials) return false;
@@ -283,6 +276,54 @@ function saveInitials(): void {
   setMode("board");
 }
 
+// ---------------------------------------------------------------- board window
+
+// Live run snapshots for the ?view=board window: 10 per second while flying,
+// once per second otherwise (so it can tell the game window is there).
+let live: BroadcastChannel | null = null;
+let liveSentAt = -Infinity;
+let liveSentPhase: LivePhase | null = null;
+
+function openLiveFeed(): void {
+  live = openChannel();
+  live?.addEventListener("message", (e: MessageEvent) => {
+    if (parseMessage(e.data)?.type === "hello") publishLive(true);
+  });
+}
+
+function livePhase(): LivePhase {
+  switch (mode) {
+    case "attract":
+      return "idle";
+    case "countdown":
+    case "play":
+      return mode;
+    default:
+      return "done";
+  }
+}
+
+function publishLive(force = false): void {
+  if (!live) return;
+  const phase = livePhase();
+  const every = phase === "countdown" || phase === "play" ? 0.1 : 1;
+  if (!force && phase === liveSentPhase && time - liveSentAt < every) return;
+  liveSentAt = time;
+  liveSentPhase = phase;
+  const demo = phase === "idle"; // the attract autopilot is nobody's score
+  live.postMessage(
+    runMessage({
+      phase,
+      course: courseKey,
+      score: demo ? 0 : run.score.total,
+      combo: demo ? 0 : run.combo,
+      bestCombo: demo ? 0 : run.score.bestCombo,
+      secondsLeft: demo ? RUN_SECONDS : run.secondsLeft,
+      cloudNine: !demo && run.inCloudNine,
+    }),
+  );
+}
+
 // ---------------------------------------------------------------- loop
 
 const events: GameEvent[] = [];
@@ -375,6 +416,7 @@ function update(dt: number): void {
   }
   handleEvents();
   fx.update(dt, mode === "results" || mode === "board" ? undefined : run);
+  publishLive();
 }
 
 function render(): void {
@@ -423,7 +465,7 @@ function frame(now: number): void {
 
 // Debug hooks for automated checks. advance() runs the game loop by hand,
 // which also works in a hidden tab where requestAnimationFrame is paused.
-(window as unknown as { updraft: unknown }).updraft = {
+const debugHooks = {
   get mode() {
     return mode;
   },
@@ -448,5 +490,12 @@ function frame(now: number): void {
   },
 };
 
-setMode("attract");
-requestAnimationFrame(frame);
+if (params.get("view") === "board") {
+  startBoardView(canvas, params.get("seed"));
+} else {
+  bindInput();
+  openLiveFeed();
+  (window as unknown as { updraft: unknown }).updraft = debugHooks;
+  setMode("attract");
+  requestAnimationFrame(frame);
+}

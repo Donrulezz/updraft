@@ -97,34 +97,7 @@ export function drawWorld(view: View, scene: Scene): void {
   }
   const camX = scene.camX + shakeX;
 
-  // Sky (screen space, fills the letterbox too).
-  ctx.setTransform(1, 0, 0, 1, 0, 0);
-  const sky = ctx.createLinearGradient(0, 0, 0, h);
-  if (nine) {
-    sky.addColorStop(0, "#2a1458");
-    sky.addColorStop(0.5, "#8b3fa8");
-    sky.addColorStop(1, "#ffb38a");
-  } else {
-    sky.addColorStop(0, "#0a2559");
-    sky.addColorStop(0.55, "#2f86d6");
-    sky.addColorStop(1, "#a9dcff");
-  }
-  ctx.fillStyle = sky;
-  ctx.fillRect(0, 0, w, h);
-
-  // Sun glow.
-  const sunX = w * 0.78;
-  const sunY = offY + 230 * s;
-  const sun = ctx.createRadialGradient(sunX, sunY, 0, sunX, sunY, 420 * s);
-  sun.addColorStop(0, nine ? "rgba(255,220,180,0.55)" : "rgba(255,250,220,0.45)");
-  sun.addColorStop(1, "rgba(255,250,220,0)");
-  ctx.fillStyle = sun;
-  ctx.fillRect(0, 0, w, h);
-
-  // Far parallax clouds.
-  ctx.setTransform(s, 0, 0, s, 0, offY + shakeY);
-  parallaxClouds(ctx, camX, viewW, 0.12, 11, 520, 860, 1.9, 0.32);
-  parallaxClouds(ctx, camX, viewW, 0.35, 12, 160, 820, 1.1, 0.5);
+  drawSky(view, camX, nine, shakeY);
 
   // World layer.
   ctx.setTransform(s, 0, 0, s, -camX * s, offY + shakeY);
@@ -203,6 +176,40 @@ export function drawWorld(view: View, scene: Scene): void {
     ctx.fillStyle = `rgba(${fx.flashColor},${fx.flash * 0.9})`;
     ctx.fillRect(0, 0, w, h);
   }
+}
+
+/** Sky gradient, sun glow and the far cloud layers. The board window draws it too. */
+export function drawSky(view: View, camX: number, nine: boolean, shakeY = 0): void {
+  ensureSprites();
+  const { ctx, w, h, s, offY, viewW } = view;
+  // Sky (screen space, fills the letterbox too).
+  ctx.setTransform(1, 0, 0, 1, 0, 0);
+  const sky = ctx.createLinearGradient(0, 0, 0, h);
+  if (nine) {
+    sky.addColorStop(0, "#2a1458");
+    sky.addColorStop(0.5, "#8b3fa8");
+    sky.addColorStop(1, "#ffb38a");
+  } else {
+    sky.addColorStop(0, "#0a2559");
+    sky.addColorStop(0.55, "#2f86d6");
+    sky.addColorStop(1, "#a9dcff");
+  }
+  ctx.fillStyle = sky;
+  ctx.fillRect(0, 0, w, h);
+
+  // Sun glow.
+  const sunX = w * 0.78;
+  const sunY = offY + 230 * s;
+  const sun = ctx.createRadialGradient(sunX, sunY, 0, sunX, sunY, 420 * s);
+  sun.addColorStop(0, nine ? "rgba(255,220,180,0.55)" : "rgba(255,250,220,0.45)");
+  sun.addColorStop(1, "rgba(255,250,220,0)");
+  ctx.fillStyle = sun;
+  ctx.fillRect(0, 0, w, h);
+
+  // Far parallax clouds.
+  ctx.setTransform(s, 0, 0, s, 0, offY + shakeY);
+  parallaxClouds(ctx, camX, viewW, 0.12, 11, 520, 860, 1.9, 0.32);
+  parallaxClouds(ctx, camX, viewW, 0.35, 12, 160, 820, 1.1, 0.5);
 }
 
 function parallaxClouds(

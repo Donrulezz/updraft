@@ -21,10 +21,32 @@ course.
 | A reason to queue again | **Daily course**: the date picks the course, so the whole crowd races the same sky. Today's #1 flies along as a **ghost**. |
 | Fair leaderboard | The simulation is deterministic, so every score is re-checked by replaying its recorded button presses before it goes on the board. |
 | Runs unattended | An attract mode with an autopilot demo and the top 10. Idle screens return to the title on their own. |
-| No setup | `npm run build` produces one self-contained `dist/index.html` (about 30 KB) that runs offline. There are no image or sound files, because everything is drawn and synthesized in code. |
+| No setup | `npm run build` produces one self-contained `dist/index.html` (about 35 KB) that runs offline. There are no image or sound files, because everything is drawn and synthesized in code. |
 
 Booth staff keys: `F` toggles fullscreen, `M` toggles sound, and `Ctrl+Shift+Backspace` clears today's top 10 after asking first.
 `?seed=anything` picks a fixed course, for example for a tournament night.
+
+## Second screen: live leaderboard
+
+A second monitor can show today's top 10 in large type, the run in progress
+(score, combo, Cloud Nine and time left, then the final score), and a short
+highlight when a new score lands on the board. It needs no Wi-Fi or server:
+both windows run in the same browser on the same computer.
+
+1. **Game window** on the booth screen: open the game as usual, for example
+   `https://donrulezz.github.io/updraft/` or `dist/index.html` from disk.
+2. **Board window** on the second monitor: in the same browser, open a new
+   window with the same address plus `?view=board`, for example
+   `https://donrulezz.github.io/updraft/?view=board` or
+   `file:///C:/booth/index.html?view=board`. Drag it to the second monitor
+   and press `F` (or double-click) for fullscreen.
+
+Use the same browser and the same copy of the game for both windows, because
+the board lives in that browser's `localStorage`. The board window follows the
+course the game window plays, `?seed=` included. If the game window is closed,
+the board says "waiting for the game window" and still shows the top 10. The
+board updates through the browser's `storage` event, and live runs come over a
+`BroadcastChannel` named `updraft` (`src/boardview.ts`, `src/live.ts`).
 
 ## Run it
 
